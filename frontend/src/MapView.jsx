@@ -38,7 +38,12 @@ export default function MapView({ data, sel, onSelect }) {
   return (
     <div className="mapwrap">
       <MapContainer center={[39, -98]} zoom={4} preferCanvas>
-        <TileLayer attribution="&copy; OpenStreetMap" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+          url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+          subdomains="abcd"
+          maxZoom={19}
+        />
         {data && <Fit data={data} />}
         {data && showHeat && <Heat heat={data.heatmap} hour={hour} />}
         {data?.routes.map((r) => r.index !== sel && (
