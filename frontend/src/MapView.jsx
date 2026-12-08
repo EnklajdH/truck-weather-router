@@ -39,10 +39,9 @@ export default function MapView({ data, sel, onSelect }) {
     <div className="mapwrap">
       <MapContainer center={[39, -98]} zoom={4} preferCanvas>
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-          url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-          subdomains="abcd"
-          maxZoom={19}
+          attribution="Tiles &copy; Esri &mdash; Esri, HERE, Garmin, OpenStreetMap contributors"
+          url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
+          maxZoom={18}
         />
         {data && <Fit data={data} />}
         {data && showHeat && <Heat heat={data.heatmap} hour={hour} />}
