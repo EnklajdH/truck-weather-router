@@ -1,3 +1,4 @@
+"""Third-party APIs: Nominatim (geocode), OSRM (routes), Open-Meteo (weather). No keys needed."""
 import os
 import requests
 from django.core.cache import cache

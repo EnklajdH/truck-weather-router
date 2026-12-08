@@ -1,36 +1,28 @@
+"""Pure risk rules (no I/O). Levels: 0 Low, 1 Moderate, 2 High, 3 Severe, 4 No Travel.
+
+Edge handling where the brief's ranges touch (e.g. rain 0.25): the value goes to the
+LOWER class, matching "<0.10" / ">1.00" wording. Wind uses half-open [lo, hi) bands.
+"""
 LEVELS = ["Low", "Moderate", "High", "Severe", "No Travel"]
 
 
-def _score_by_thresholds(value, low_cutoff, upper_bounds):
-    """Map a value to risk levels 0..4 using cutoffs."""
-    if value < low_cutoff:
+def _by(v, low_lt, uppers):
+    if v < low_lt:
         return 0
-    for level, upper in enumerate(upper_bounds, start=1):
-        if value <= upper:
-            return level
+    for i, u in enumerate(uppers, 1):
+        if v <= u:
+            return i
     return 4
 
 
 def classify(wind, rain, snow, load_lbs):
-    """Return (worst_level, breakdown). Heavy loads can bump wind risk up, then max factor wins."""
-    wind_level = sum(wind >= threshold for threshold in (25, 35, 45, 55))
+    """-> (level, drivers). Load rules act on the wind level, then worst factor wins."""
+    w = sum(wind >= b for b in (25, 35, 45, 55))
     load_rule = False
-
-    if wind >= 45 and load_lbs > 30000 and wind_level < 4:
-        wind_level = 4
-        load_rule = True
-    elif wind >= 35 and load_lbs > 40000 and wind_level < 3:
-        wind_level = 3
-        load_rule = True
-
-    rain_level = _score_by_thresholds(rain, low_cutoff=0.10, upper_bounds=(0.25, 0.50, 1.00))
-    snow_level = _score_by_thresholds(snow, low_cutoff=0.5, upper_bounds=(1.0, 2.0, 3.0))
-
-    overall_level = max(wind_level, rain_level, snow_level)
-    drivers = {
-        "wind": wind_level,
-        "rain": rain_level,
-        "snow": snow_level,
-        "load_rule": load_rule,
-    }
-    return overall_level, drivers
+    if wind >= 45 and load_lbs > 30000 and w < 4:
+        w, load_rule = 4, True
+    elif wind >= 35 and load_lbs > 40000 and w < 3:
+        w, load_rule = 3, True
+    r = _by(rain, 0.10, (0.25, 0.50, 1.00))
+    s = _by(snow, 0.5, (1.0, 2.0, 3.0))
+    return max(w, r, s), {"wind": w, "rain": r, "snow": s, "load_rule": load_rule}

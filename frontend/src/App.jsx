@@ -27,7 +27,7 @@ export default function App() {
   return (
     <div className="app">
       <aside>
-        <h1> Weather-aware routing</h1>
+        <h1>🚚 Weather-aware routing</h1>
         <form onSubmit={(e) => { e.preventDefault(); go(); }}>
           <input value={f.origin} onChange={set("origin")} placeholder="Origin" />
           <input value={f.destination} onChange={set("destination")} placeholder="Destination" />
@@ -40,7 +40,7 @@ export default function App() {
         </form>
         {err && <p className="err">{err}</p>}
         {data && <>
-          <p className="reason"> Route {data.routes[data.recommended].label} recommended. {data.reason}.</p>
+          <p className="reason">✅ Route {data.routes[data.recommended].label} recommended. {data.reason}.</p>
           {data.routes.map((r) => {
             const s = r.summary;
             return (

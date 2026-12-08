@@ -8,41 +8,22 @@ from .planner import plan
 from .providers import PlanError
 
 
-def _parse_departure(raw_departure):
-    """Parse an ISO timestamp and assume UTC if no timezone is included."""
-    parsed = datetime.fromisoformat(raw_departure.replace("Z", "+00:00"))
-    if parsed.tzinfo is None:
-        return parsed.replace(tzinfo=timezone.utc)
-    return parsed
-
-
 @csrf_exempt
 @require_POST
 def plan_view(request):
     try:
-        payload = json.loads(request.body)
-        departure = _parse_departure(payload["departure"])
-        load_lbs = int(payload["load_lbs"])
-        interval = int(payload.get("interval", 25))
-        origin = str(payload["origin"]).strip()
-        destination = str(payload["destination"]).strip()
-
-        if not (0 <= load_lbs <= 100000):
-            raise ValueError("load_lbs out of range")
-        if interval not in (10, 25, 50):
-            raise ValueError("interval must be 10, 25, or 50")
-        if not origin or not destination:
-            raise ValueError("origin and destination are required")
-    except (KeyError, ValueError, TypeError):
+        b = json.loads(request.body)
+        dep = datetime.fromisoformat(b["departure"].replace("Z", "+00:00"))
+        if dep.tzinfo is None:
+            dep = dep.replace(tzinfo=timezone.utc)
+        load, interval = int(b["load_lbs"]), int(b.get("interval", 25))
+        origin, dest = str(b["origin"]), str(b["destination"])
+        assert 0 <= load <= 100000 and interval in (10, 25, 50) and origin.strip() and dest.strip()
+    except (KeyError, ValueError, TypeError, AssertionError):
         return JsonResponse({"error": "Invalid input"}, status=400)
-
     try:
-        result = plan(origin, destination, departure.timestamp(), load_lbs, interval)
-        return JsonResponse(result)
-    except PlanError as exc:
-        return JsonResponse({"error": str(exc)}, status=422)
+        return JsonResponse(plan(origin, dest, dep.timestamp(), load, interval))
+    except PlanError as e:
+        return JsonResponse({"error": str(e)}, status=422)
     except requests.RequestException:
-        return JsonResponse(
-            {"error": "An upstream routing/weather service failed; retry shortly"},
-            status=502,
-        )
+        return JsonResponse({"error": "An upstream routing/weather service failed; retry shortly"}, status=502)
