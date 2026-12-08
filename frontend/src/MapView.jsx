@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, TileLayer, Polyline, CircleMarker, Popup, useMap } from "react-leaflet";
-import L from "leaflet";
-import "./leafletGlobal.js";
+import L from "./leafletGlobal.js";
 import "leaflet.heat";
 
 export const LEVELS = ["Low", "Moderate", "High", "Severe", "No Travel"];

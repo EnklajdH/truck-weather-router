@@ -1,2 +1,7 @@
-import L from "leaflet";
-window.L = L; // leaflet.heat expects a global L
+import * as Leaflet from "leaflet";
+
+// Plain, mutable copy of Leaflet so plugins can attach to it
+const L = { ...Leaflet };
+window.L = L;
+
+export default L;
